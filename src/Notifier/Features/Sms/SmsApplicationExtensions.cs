@@ -13,6 +13,12 @@ public static class SmsApplicationExtensions
         builder.Services.AddScoped<SmsService>();
         builder.Services.AddScoped<ISmsProvider, MeliPaymakProvider>();
         builder.Services.AddScoped<ISmsProvider, KavenegarProvider>();
+        builder.Services.AddHttpClient<FarazSmsProvider>(client =>
+        {
+            client.BaseAddress = new Uri(FarazSmsProvider.BaseUrl);
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+        });
+        builder.Services.AddScoped<ISmsProvider>(serviceProvider => serviceProvider.GetRequiredService<FarazSmsProvider>());
         builder.Services.Configure<SmsOptions>(builder.Configuration.GetSection(SmsOptions.SectionName));
         builder.Services.AddHostedService<SmsInquiryBackgroundService>();
         builder.Services.AddDbContext<SmsDbContext>(options =>
